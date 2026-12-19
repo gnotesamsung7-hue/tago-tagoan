@@ -36,6 +36,63 @@ Other modes on the menu:
 - **⚡ Ilaw — Hotel Esperanza** – turn on 10 generators, then escape.
 - **🏫 St. Gabriel — Terror Teacher** – find 10 keys and open your locker.
 
+## Explore the new St. Gabriel campus
+St. Gabriel is a full school campus, built from a real school map.
+It is about 100 by 100 metres, with more than 40 classrooms you can enter.
+The ceilings are high, so the rooms feel big, the way they do when you are a kid.
+
+1. You start inside the **Entrance Gate**, at the bottom right.
+2. Find the 10 🔑 keys. They are in classrooms all over the campus.
+3. Three keys are upstairs. Climb the stairs at **B-2**, **B-7** and **B-9**.
+4. Your locker is in the **Locker Room (B-14)**, in the middle of the campus.
+5. Walk there with all 10 keys to win.
+
+Places to know:
+- **Principal Reyes** is in the **Principal’s Office (B-13)**. Walk up to him and he calls Ma’am Terror away.
+- The **Guidance Counselor** is in the **Guidance Office (B-3)**. Talk to the counselor for an extra heart and a hall pass.
+- Hide behind garden plots, bushes and trees, or inside toilet stalls in the CRs (comfort rooms).
+- The **Covered Court (B-23)** and the **Stage (B-27)** are on the right side.
+
+Tap **🗺** to see the map. On this big campus the map follows you as you walk.
+
+The map marks things for you:
+- Anything you have seen, like a 🔑 key, 🥤 soda machine or 📜 note, gets a pin on the map.
+- Things you already took show a ✓.
+- Rooms you already searched, with no keys left, show a green ✓. You don’t need to go back.
+
+## Spray Ma’am Terror with soda
+1. Walk up to a red **Fizz-O** vending machine. You get one free can.
+2. Tap **🥤 Shake** (or press **R** on a computer).
+3. Your character shakes the can. This is noisy!
+4. The can sprays foam forward. A monster in front of you is pushed back and dizzy for a few seconds.
+
+Each machine gives one can per game. You can carry one can at a time.
+There are Fizz-O machines in St. Gabriel and in Hotel Esperanza.
+
+## Watch out for the bully
+- The bully stops you and asks for your stuff.
+- If you have a soda or a watusi pack, he takes it and lets you go fast.
+- If you have nothing, he holds you up longer.
+- When he is near, you may hear him say “I’m bored…”.
+
+## Find the secret weapon
+There is a hidden mission in St. Gabriel and in Hotel Esperanza.
+1. Look for small golden ⭐ stars. They only show up when you are close.
+2. Find all 3 stars in St. Gabriel.
+3. Find all 3 stars in Hotel Esperanza.
+4. You unlock **Lolo’s Confetti RPG**. It works in Tago, Hanap, Hotel Esperanza and St. Gabriel.
+5. Tap **🚀 RPG** (or press **Q**) to fire. You never run out of rockets.
+
+The rocket bursts into confetti and smoke. A monster it hits falls over for 8 seconds.
+You must wait a moment between shots. Your progress is saved, so you only do this once.
+
+## Be the Navigator on the big campus
+The CCTV wall now shows 9 cameras at a time.
+1. Tap **◀** or **▶** at the top of the CCTV wall to see more cameras.
+2. The wall jumps back to your partner’s camera after a short while.
+3. Outdoor places have their own cameras, like **Front Gate** and **Covered Court**.
+4. There are no cameras in the CRs.
+
 ## Build your own monster
 1. On the menu, tap **🧪 It’s Alive! Lab**.
 2. Tap **Head**, **Torso**, **Arms** or **Legs**. Tap a part to try it on.
@@ -78,16 +135,27 @@ To turn all jumpscares off, set **Jumpscare** to **Off** on the menu.
 Everyone sees the host’s custom monster. Each phone plays its own jumpscare.
 In Hotel Esperanza and St. Gabriel, a friend can join while a game is already running.
 
+## Look at the 3D student
+Open **student-viewer.html** on the game’s website (the same address as the game, ending in `/student-viewer.html`).
+- Drag to turn the camera. Pinch or scroll to zoom.
+- Pick a **Pose**: **Idle**, **Aim Beam** or **Look Around**.
+- Turn the **Flashlight** on or off, and pick **Warm** or **Cool** light.
+- Try the **View mode** and **Lighting** buttons.
+It works without internet once the page is open.
+
 ## Change how it looks and sounds
 - Tap **☀️** or **🌙** at the top of the menu to switch light and dark.
 - **Theme**: pick **📱 Phone** to follow your phone’s setting.
-- **Effects**: **✨ Full** has the startup animation and hologram. **Lite** is calmer, with no flicker. **Off** turns them off.
+- **Effects**: **✨ Full** has the startup animation, the hologram and a slowly moving grid-and-stars background behind the menus. **Lite** is calmer: no flicker, and the background stands still. **Off** turns them all off.
+- Move your mouse, or tilt your phone, and the menu background shifts a little.
 - **Menu sounds**: slide to change the volume. Tap **🔊 On** to mute.
 - **Game music**: tap **🎛 Sound studio** to make your own music.
 
 ## Tips
 - Running is loud. Walk when a monster is near.
 - Close doors behind you in the Hotel and the school.
+- Save your soda for when a monster is right in front of you.
+- Monsters twitch, freeze and snap their heads around. When one stops moving, it may be about to turn.
 - A tall, skinny monster looks extra creepy in the dark hotel.
 - Record silly voices for the jumpscare. Kids love hearing their own shout.
 - Save up to 3 monsters. Swap them any time.
@@ -100,6 +168,9 @@ In Hotel Esperanza and St. Gabriel, a friend can join while a game is already ru
 - If recording doesn’t work, allow the microphone for Tago Tagoan in your phone’s Settings.
 - If your monster doesn’t chase you, check **Monster that chases players** in the Lab.
 - If the startup animation takes too long, set **Effects** to **Lite** or **Off**.
+- If you can’t find a key, ask a Navigator to watch the cameras, or check the map with **🗺**.
+- If you can’t hear the bully’s voice, check that **Menu sounds** is on. The voice uses your phone’s built-in reading voice.
+- If the **🚀 RPG** button doesn’t show, finish the star mission in both St. Gabriel and Hotel Esperanza first.
 
 ## Version
-Version 13.0 – 12 December 2026
+Version 15.0 – 19 December 2026

@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -31,6 +32,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private RelayServer relay;
     private LanBridge lan;
+    private TextToSpeech tts;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +55,12 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
         lan = new LanBridge(this, web);
+        // Phone's own offline voice, for game characters' short lines (e.g. the bully's "I'm bored")
+        tts = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS && tts != null) {
+                try { tts.setLanguage(java.util.Locale.US); } catch (Exception ignored) { }
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "Android");
 
         web.setWebViewClient(new WebViewClient() {
@@ -158,6 +166,17 @@ public class MainActivity extends Activity {
         public void stopDiscovery() { lan.stopListen(); }
 
         @JavascriptInterface
+        public void speak(String text, float pitch, float rate) {
+            TextToSpeech t = tts;
+            if (t == null || text == null) return;
+            try {
+                t.setPitch(pitch);
+                t.setSpeechRate(rate);
+                t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "tago");
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
         public void copyText(final String text) {
             runOnUiThread(() -> {
                 try {
@@ -180,6 +199,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (lan != null) { lan.stopBroadcast(); lan.stopListen(); }
         stopRelay();
+        if (tts != null) { try { tts.shutdown(); } catch (Exception ignored) { } tts = null; }
         super.onDestroy();
     }
 
