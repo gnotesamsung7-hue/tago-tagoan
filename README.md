@@ -12,6 +12,8 @@ To update the game, replace `app/src/main/assets/index.html` and commit — a ne
 
 Fonts: Baloo 2 and Creepster, SIL Open Font License (see `app/src/main/assets/fonts`).
 
+The museum statue model (`models/statue173.glb`) comes from SCP – Containment Breach and is licensed CC BY-SA 3.0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Play on Meta Quest (VR)
 
 1. In this repo on GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, folder `/docs` → Save**.

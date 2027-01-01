@@ -135,6 +135,34 @@ To turn all jumpscares off, set **Jumpscare** to **Off** on the menu.
 Everyone sees the host’s custom monster. Each phone plays its own jumpscare.
 In Hotel Esperanza and St. Gabriel, a friend can join while a game is already running.
 
+## Play Museo ng Gabi (don’t look away!)
+This is a Wi-Fi game for 2 or more players.
+A statue lives in the museum. It moves only when **nobody** is looking at it.
+
+1. Follow **Play with family on Wi-Fi** so everyone is in the same game.
+2. The host taps **⚡ Ilaw / 🏫 St. Gabriel / 🗿 Museo (co-op)**, then **🗿 Museo ng Gabi**, then **▶ Start game**.
+3. Look at the statue. The top of the screen says **👁 The statue is being watched**.
+4. If everyone looks away, the screen glows red. The statue moves closer.
+5. A red arrow at the edge of your screen points to the statue.
+
+Take turns. One player watches the statue. The other player solves a puzzle.
+
+There are 5 puzzles. Each one opens the next door:
+- **🔢 Code Lock** – Each player reads the 🪧 plaque. Each phone shows a different half of the code. Tell each other your half. Then type the code on the keypad.
+- **🕹️ Two Levers** – Each player holds **🔧 Use** at a lever. You must pull both at the same time.
+- **🪞 Light Mirrors** – Tap **🔧 Use** at a mirror to turn it. Send the light beam to the 🎯 sensor.
+- **🔋 Fuse Box** – Find 3 fuses. Carry one at a time to the 🔌 fuse box in the Archive.
+- **🔌 Wire Panel** – Tap a wire on the left. Then tap the same colour on the right.
+
+When all 5 are solved, run to the green **EXIT** in the Exit Hall.
+
+If the statue catches you, you freeze 🥶. You can look around, but you can’t walk.
+Your friend must stand right next to you for a few seconds. Then you can move again.
+If everyone freezes, the game ends. Try again!
+
+While the keypad or the wire panel is open, you are not watching the statue. Tap **✕ Close (look up!)** to look again.
+On a computer, press **F** instead of **🔧 Use**.
+
 ## Look at the 3D student
 Open **student-viewer.html** on the game’s website (the same address as the game, ending in `/student-viewer.html`).
 - Drag to turn the camera. Pinch or scroll to zoom.
@@ -159,6 +187,7 @@ It works without internet once the page is open.
 - A tall, skinny monster looks extra creepy in the dark hotel.
 - Record silly voices for the jumpscare. Kids love hearing their own shout.
 - Save up to 3 monsters. Swap them any time.
+- In the museum, say “I’m watching!” out loud before your friend looks away.
 
 ## If something goes wrong
 - If the app won’t install, delete the old Tago Tagoan app first, then install again.
@@ -171,6 +200,8 @@ It works without internet once the page is open.
 - If you can’t find a key, ask a Navigator to watch the cameras, or check the map with **🗺**.
 - If you can’t hear the bully’s voice, check that **Menu sounds** is on. The voice uses your phone’s built-in reading voice.
 - If the **🚀 RPG** button doesn’t show, finish the star mission in both St. Gabriel and Hotel Esperanza first.
+- If the museum statue moves while you look at it, turn so the statue is in the middle of your screen.
+- If the museum shows the normal monster instead of the statue, the statue file didn’t load. Install the newest version and try again.
 
 ## Version
-Version 15.0 – 19 December 2026
+Version 16.0 – 1 January 2027

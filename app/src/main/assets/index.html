@@ -3007,7 +3007,7 @@ const DIFF={
   hard:{label:'Hard',count:3,mul:1.12,sight:340,light:225}
 };
 const SCARE={off:'Off',fun:'Fun',max:'Max 😱'};
-const MODES={survive:'🫣 Tago (team)',seek:'🔎 Hanap (team)',taya:'💀 Taya',gens:'⚡ Ilaw / 🏫 St. Gabriel (co-op)'};
+const MODES={survive:'🫣 Tago (team)',seek:'🔎 Hanap (team)',taya:'💀 Taya',gens:'⚡ Ilaw / 🏫 St. Gabriel / 🗿 Museo (co-op)'};
 
 /* ================= AUDIO ================= */
 let AC=null,master=null,noiseBuf=null;
@@ -3679,7 +3679,7 @@ const HOTEL_SECRET=[[1,1,0],[34,1,0],[34,15,1]];
 function v15Init(G){ const at=a=>tc(a[0]+a[2]*OFFT,a[1]), key=G.school?'school':'hotel';
   G.can=0; G.shake=0; G.marks=new Map(); G.vis=new Set(); G.mkT=0; G.mkToast=0; G.sKey=key;
   G.vend=OBJS.filter(o=>o.n==='Vending Machine').map(o=>({o,used:false}));
-  G.stars=(G.school?(ST.secret||[]):HOTEL_SECRET).map(a=>{ const p=at(a); return {x:p.x,y:p.y,got:!!SECRET[key]}; });
+  G.stars=(ST.stare?[]:G.school?(ST.secret||[]):HOTEL_SECRET).map(a=>{ const p=at(a); return {x:p.x,y:p.y,got:!!SECRET[key]}; });
   G.starN=SECRET[key]?3:0; }
 function v15Extras(dt){ const G=S.G, p=S.player; if(!G.marks) v15Init(G);
   if(G.shake>0){ G.shake-=dt; if(G.shake<=0) fizzSpray(); }
@@ -3786,7 +3786,7 @@ function rocketMesh(){ const g=new THREE.Group(), body=new THREE.MeshPhongMateri
   const fs=new THREE.Shape(); fs.moveTo(0,0); fs.lineTo(.06,0); fs.lineTo(0,.07); fs.lineTo(0,0);
   for(let i=0;i<3;i++){ const f=new THREE.Mesh(new THREE.ExtrudeGeometry(fs,{depth:.008,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:5,curveSegments:16}),red); const pv=new THREE.Group(); pv.rotation.x=i*Math.PI*2/3; f.position.set(0,.035,-.004); f.rotation.z=Math.PI/2; pv.add(f); pv.position.x=-.02; g.add(pv); }
   const tip=new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),red); tip.position.x=.285; g.add(tip); return g; }
-function v15Build3D(sc){ R3.gx.stars=[]; const G=S&&S.G; const spots=ST.school?(ST.secret||[]):ST.gens?HOTEL_SECRET:[];
+function v15Build3D(sc){ R3.gx.stars=[]; const G=S&&S.G; const spots=ST.stare?[]:ST.school?(ST.secret||[]):ST.gens?HOTEL_SECRET:[];
   for(const a of spots){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:fx15Tex('star'),transparent:true,depthWrite:false})); const p=tc(a[0]+a[2]*OFFT,a[1]); s.position.set(lxOf(p.x)/T,a[2]*FH+.3,p.y/T); s.scale.set(.3,.3,1); sc.add(s); R3.gxObjs.push(s); R3.gx.stars.push(s); } }
 function v15Render3D(t,dt){ if(!S) return; let si=0;
   const G=S.G, p=S.player; if(G&&G.stars&&R3.gx&&R3.gx.stars) G.stars.forEach((s,i)=>{ const m=R3.gx.stars[i]; if(!m) return; const near=regionOf(s.x)===regionOf(p.x)&&dist(s,p)<8*T; m.visible=!s.got&&near; m.material.opacity=near?clamp(1.4-dist(s,p)/(8*T),0,1):0; m.material.rotation=t*1.5; });
@@ -3813,6 +3813,280 @@ function v15Overlay(){ if(!S||thirdP()||S.player.hidden||S.vent||R3.inXR) return
   if(rpgMode()){ const k=RPG.show>0?RPG.show/.5:0, x=Wd*.8+k*u*.04, y=Hd*.86+k*u*.05; c.save(); c.translate(x,y); c.rotate(-.12);
     c.fillStyle='#4e6b3a'; c.fillRect(-u*.32,-u*.035,u*.5,u*.07); c.fillStyle='#3a5229'; c.fillRect(u*.14,-u*.05,u*.06,u*.1); c.fillStyle='#22252a'; c.fillRect(-u*.06,u*.03,u*.035,u*.07);
     c.fillStyle='#ffc857'; c.fillRect(-u*.25,-u*.006,u*.08,u*.012); if(RPG.cd>0){ c.globalAlpha=.6; c.fillStyle='#000'; c.fillRect(-u*.32,-u*.035,u*.5*RPG.cd/1.2,u*.07); } c.restore(); } }
+
+/* ================= v16: MUSEO NG GABI — stare-down co-op level =================
+   The statue only moves when NOBODY is looking at it. Two players take turns: one keeps watch, one solves.
+   Puzzles (in order, each opens the next door): split code lock, two levers, light-beam mirrors, carry 3 fuses, wire colours.
+   Caught = frozen; a friend unfreezes you by standing next to you. Statue model: SCP-173 from SCP – Containment Breach
+   (CC BY-SA 3.0), kept as its own file models/statue173.glb — see THIRD_PARTY_NOTICES.md. */
+STAGES.push({ name:'Museo ng Gabi', emoji:'🗿', gens:true, stare:true, W:36, H:26, fh:1.9, start:[4,21], startA:-Math.PI/4,
+  spawns:[[9,16],[9,23]], doors:[[11,19],[24,19],[30,13],[24,6],[12,6]], wat:[], notes:[], mzFuses:[[33,2],[26,24],[17,20]],
+  walls(){ hwall(13,1,34,[30]); vwall(11,14,24,[19]); vwall(24,14,24,[19]); vwall(24,1,12,[6]); vwall(12,1,12,[6]); },
+  rooms:[
+   {name:'Museum Lobby',x0:1,y0:14,x1:10,y1:24,tex:'plaster',floor:[128,112,92],ceil:'#1d1a22'},
+   {name:'Statue Gallery',x0:12,y0:14,x1:23,y1:24,tex:'stone',floor:[112,110,104],ceil:'#18171c'},
+   {name:'Hall of Mirrors',x0:25,y0:14,x1:34,y1:24,tex:'hall',floor:[96,104,122],ceil:'#15171f'},
+   {name:'Archive',x0:25,y0:1,x1:34,y1:12,tex:'books',floor:[104,80,60],ceil:'#1b140e'},
+   {name:'Fossil Hall',x0:13,y0:1,x1:23,y1:12,tex:'stone',floor:[120,108,90],ceil:'#1a1712'},
+   {name:'Exit Hall',x0:1,y0:1,x1:11,y1:12,tex:'plaster',floor:[118,104,88],ceil:'#1c1a1e'}],
+  objs:[
+   O('Bench','🪑',3,18,2,1,'#7b5e43'), O('Grandfather Clock','🕰️',1,14,1,1,'#6d4c41'), O('Counter','🎟️',2,23,3,1,'#5d4037'),
+   Object.assign(O('Keypad','🔢',10,17,1,1,'#37474f'),{np:1,mz:'keypad'}), Object.assign(O('Code Plaque','🪧',5,14,1,1,'#b08d57'),{np:1,mz:'plaque'}),
+   O('Statue','🗿',14,17,1,1,'#9e9e9e'), O('Statue','🗿',21,17,1,1,'#9e9e9e'), O('Statue','🗿',14,22,1,1,'#9e9e9e'), O('Statue','🗿',21,21,1,1,'#9e9e9e'),
+   Object.assign(O('Lever','🕹️',12,14,1,1,'#546e7a'),{np:1,mz:'lever',li:0}), Object.assign(O('Lever','🕹️',23,24,1,1,'#546e7a'),{np:1,mz:'lever',li:1}),
+   Object.assign(O('Light Lamp','💡',34,22,1,1,'#ffd166'),{np:1,mz:'lamp'}), Object.assign(O('Light Sensor','🎯',32,14,1,1,'#ff3d6e'),{np:1,mz:'sensor'}),
+   Object.assign(O('Mirror Stand','🪞',28,22,1,1,'#90a4ae'),{np:1,mz:'mirror',mi:0}), Object.assign(O('Mirror Stand','🪞',28,16,1,1,'#90a4ae'),{np:1,mz:'mirror',mi:1}),
+   Object.assign(O('Mirror Stand','🪞',32,16,1,1,'#90a4ae'),{np:1,mz:'mirror',mi:2}), Object.assign(O('Mirror Stand','🪞',31,20,1,1,'#90a4ae'),{np:1,mz:'mirror',mi:3}),
+   O('Bookshelf','📚',26,1,3,1,'#6d4c41'), O('Bookshelf','📚',30,1,2,1,'#6d4c41'), O('Globe','🌐',29,9,1,1,'#3949ab'),
+   Object.assign(O('Fuse Box','🔌',25,8,1,1,'#455a64'),{np:1,mz:'fusebox'}),
+   O('Display Case','🦴',16,3,3,2,'#80cbc4'), O('Display Case','🏺',16,8,2,1,'#80cbc4'), O('Display Case','🗡️',20,8,2,1,'#80cbc4'),
+   Object.assign(O('Wire Panel','🔌',13,9,1,1,'#263238'),{np:1,mz:'wires'}),
+   Object.assign(O('Exit Door','🚪',1,2,1,2,'#2e7d32'),{np:1,mz:'exit'}), O('Bench','🪑',6,10,2,1,'#7b5e43')] });
+const MUSEUM_STAGE=STAGES.length-1;
+const MZ={fov:.7,range:15,speed:150,catchR:.8,glb:null,loading:false,fail:false};
+const MZ_PUZ=['🔢 Read the plaque and type the code','🕹️ Pull BOTH levers at the same time','🪞 Turn the mirrors to light the sensor','🔋 Bring 3 fuses to the fuse box','🔌 Match the wire colours'];
+const MZ_NAME=['Code Lock','Two Levers','Light Mirrors','Fuse Box','Wire Panel'];
+const mzM=()=>S&&S.G&&S.G.mz;
+const mzIsFrz=id=>{ const M=mzM(); return !!(M&&M.frz[id]!=null); };
+const mzPlayerName=id=>id===myId()?myName():((NET.players[id]||{}).name||'Your friend');
+function mzMakeCode(){ return String(1000+Math.floor(Math.random()*9000)); }
+function mzHalf(){ const ids=Object.values(NET.players).filter(q=>q.role==='hider').map(q=>q.id).sort((a,b)=>a-b); const i=Math.max(0,ids.indexOf(myId())); return i%2; }
+function mzInit(G,mp){ G.gens=[]; G.chests=[]; G.drain=0; G.bat=100;
+  DOORS.forEach(d=>{ d.open=false; d.ang=0; solid[d.y][d.x]=1; });
+  const ex=OBJS.find(o=>o.mz==='exit'); if(ex) G.exitPt=frontOf(ex).t;
+  G.mzSt=OBJS.filter(o=>o.mz); G.mzFusePts=(ST.mzFuses||[]).map(a=>tc(a[0],a[1]));
+  G.mz={code:mp&&typeof mp.mzc==='string'&&/^\d{4}$/.test(mp.mzc)?mp.mzc:mzMakeCode(), sol:[0,0,0,0,0], mir:[0,1,1,0], lev:[0,0], levSeen:[0,0], levT:0,
+    fuse:['f','f','f'], frz:{}, inv:{}, seen:1, wake:(S?S.t:0)+4, beam:null, beamKey:''};
+  mzBeam(); }
+/* ---- light beam: from the lamp, west, bouncing off mirrors ---- */
+function mzBeam(){ const M=mzM(); if(!M) return; const key=M.mir.join(''); if(M.beamKey===key&&M.beam) return M.beam; M.beamKey=key;
+  const at=new Map(); OBJS.forEach(o=>{ for(let y=o.y;y<o.y+o.h;y++) for(let x=o.x;x<o.x+o.w;x++) at.set(y*W+x,o); });
+  const lamp=OBJS.find(o=>o.mz==='lamp'); let x=lamp.x, y=lamp.y, dx=-1, dy=0; const pts=[[x,y]]; let hit=false;
+  for(let n=0;n<90;n++){ x+=dx; y+=dy; if(x<0||y<0||x>=W||y>=H){ pts.push([x-dx*.5,y-dy*.5]); break; }
+    const g=grid[y][x]; if(g===1||g===2||(g===5&&solid[y][x])){ pts.push([x-dx*.5,y-dy*.5]); break; }
+    const o=at.get(y*W+x); if(o){ if(o.mz==='mirror'){ pts.push([x,y]); const s=M.mir[o.mi]; const ndx=s?dy:-dy, ndy=s?dx:-dx; dx=ndx; dy=ndy; continue; }
+      if(o.mz==='sensor'){ pts.push([x,y]); hit=true; break; } pts.push([x-dx*.5,y-dy*.5]); break; } }
+  M.beam={pts,hit}; return M.beam; }
+/* ---- who is looking (host) ---- */
+function mzWatchers(){ const out=[], p=S.player;
+  if(S.role==='hider'&&!S.out&&!S.pzOpen&&!mzIsFrz(myId())&&!p.hidden) out.push({id:myId(),x:p.x,y:p.y,a:p.a});
+  if(S.net) for(const q of Object.values(NET.players)){ if(q.me||q.role!=='hider'||!q.st) continue; const st=q.st; if(st.out||st.pz||st.h>=0||mzIsFrz(q.id)) continue; out.push({id:q.id,x:st.x,y:st.y,a:+st.a||0}); }
+  return out; }
+function mzSees(w,c){ const dx=c.x-w.x, dy=c.y-w.y, d=Math.hypot(dx,dy); if(d>MZ.range*T) return false;
+  let da=Math.atan2(dy,dx)-w.a; da=Math.atan2(Math.sin(da),Math.cos(da)); if(Math.abs(da)>MZ.fov) return false; return los(w,c); }
+/* ---- the statue (host only) ---- */
+function mzFollow(c,sp,dt){ if(!c.path.length) return; const n=c.path[0], dx=n.x-c.x, dy=n.y-c.y, d=Math.hypot(dx,dy), st=sp*dt;
+  if(d<=st){ c.x=n.x; c.y=n.y; c.path.shift(); } else { c.x+=dx/d*st; c.y+=dy/d*st; } }
+function mzCreature(c,dt,hs){ const M=mzM(), D=DIFF[S.diff]; c.t+=dt; c.state='patrol'; c.mark=null; c.mv=0;
+  if(c.stunT>0){ c.stunT-=dt; c.state='stun'; if(c.stunT<=0) c.stunT=0; return; }
+  const seen=mzWatchers().some(w=>mzSees(w,c)); M.seen=seen?1:0;
+  if(seen||S.t<M.wake) return;
+  let tg=null, bd=1e9; for(const h of hs){ if(h.out||h.hidden||h.inv>0||mzIsFrz(h.id)||(M.inv[h.id]||0)>0) continue; const d=physDist(c,h); if(d<bd){ bd=d; tg=h; } }
+  if(!tg) return; const sp=MZ.speed*D.mul, ox=c.x, oy=c.y;
+  if(bd<1.6*T&&los(c,tg)){ const d=dist(c,tg)||1; c.x+=(tg.x-c.x)/d*sp*dt; c.y+=(tg.y-c.y)/d*sp*dt; }
+  else { c.repath-=dt; if(c.repath<=0||!c.path.length){ c.path=bfs(nearestPassable(tileOf(c)),nearestPassable(tileOf(tg))); c.repath=.3; } mzFollow(c,sp,dt); }
+  c.mv=Math.hypot(c.x-ox,c.y-oy); if(c.mv>.01) c.face=Math.atan2(c.y-oy,c.x-ox); mzAudio(c,dt,c.mv>.3);
+  if(dist(c,tg)<MZ.catchR*T){ mzFreeze(tg.id); mzRetreat(c); M.wake=S.t+1.5; } }
+function mzRetreat(c){ const ws=mzWatchers(), hs=hiders().filter(h=>!h.out), s=nearestPassable(tileOf(c)), seen=new Uint8Array(W*H), q=[s.y*W+s.x]; seen[q[0]]=1; let h=0; const cand=[];
+  while(h<q.length){ const cur=q[h++], x=cur%W, y=(cur/W)|0, p=tc(x,y); const md=Math.min(...hs.map(k=>physDist(p,k)));
+    if(md>=7*T&&md<=14*T&&!ws.some(w=>mzSees(w,p))) cand.push(p);
+    for(const [dx,dy] of DIRS){ const nx=x+dx, ny=y+dy; if(!passable(nx,ny)||(dx&&dy)) continue; const ni=ny*W+nx; if(!seen[ni]){ seen[ni]=1; q.push(ni); } } }
+  const p=cand.length?pick(cand):tc(s.x,s.y); c.x=p.x; c.y=p.y; c.path=[]; c.repath=0; }
+function mzAudio(c,dt,moved){ if(!moved) return; c.scT=(c.scT||0)-dt; if(c.scT>0) return; c.scT=.3; const d=physDist(c,S.player), hear=11*T; if(d>hear) return;
+  const v=.05+.3*(1-d/hear); nz(.22,v,170,.7,'lowpass',0,null,relPan(c)); tone(48,.18,'sawtooth',v*.35,38,0,relPan(c)); }
+/* ---- freeze & revive ---- */
+function mzFreeze(id){ const M=mzM(); if(!M||M.frz[id]!=null) return; M.frz[id]=0; mzFrzFx(id,true); }
+function mzFrzFx(id,on){ if(id===myId()){ if(on){ S.frz=true; S.pzOpen&&mzClosePanel(); vibrate([80,40,120]); jumpscare(null,()=>{}); toast('🥶 FROZEN! Your friend must stand right next to you to unfreeze you.'); }
+    else { S.frz=false; S.invuln=Math.max(S.invuln,3); SFX.chime(); toast('💚 You’re unfrozen! Keep watching the statue!'); } }
+  else toast(on?`🥶 ${mzPlayerName(id)} is FROZEN! Stand next to them to help.`:`💚 ${mzPlayerName(id)} is unfrozen!`); }
+function mzPos(id){ if(id===myId()) return S.player; const q=NET.players[id]; return q&&q.st?{x:q.st.x,y:q.st.y}:null; }
+/* ---- puzzles (host decides) ---- */
+function mzSolve(k){ const M=mzM(); if(!M||M.sol[k]) return; M.sol[k]=1; if(DOORS[k]) setDoor(DOORS[k],true); mzSolvedFx(k);
+  if(M.sol.every(v=>v)&&!S.G.allOn){ S.G.allOn=true; SFX.win(); } }
+function mzSolvedFx(k){ const M=mzM(); SFX.power(); vibrate(60); const n=M.sol.filter(v=>v).length;
+  toast(n>=5?'🚪 All 5 puzzles solved! Run to the EXIT in the Exit Hall!':`✅ ${MZ_NAME[k]} solved! A door opened (${n}/5).`); }
+function mzAct(from,m){ const M=mzM(); if(!M||S.over) return;
+  if(m.a==='code'){ if(!M.sol[0]) mzSolve(0); }
+  else if(m.a==='lev'){ const i=m.i?1:0; M.lev[i]=m.h?from:0; M.levSeen[i]=S.t; }
+  else if(m.a==='mir'){ const i=m.i|0; if(M.mir[i]!=null){ M.mir[i]^=1; const b=mzBeam(); if(b.hit) mzSolve(2); } }
+  else if(m.a==='pick'){ const i=m.i|0; if(M.fuse[i]==='f'&&!M.fuse.includes(from)) M.fuse[i]=from; }
+  else if(m.a==='fuse'){ const i=M.fuse.indexOf(from); if(i>=0){ M.fuse[i]='b'; if(M.fuse.every(v=>v==='b')) mzSolve(3); } }
+  else if(m.a==='wire'){ if(!M.sol[4]) mzSolve(4); } }
+function mzSend(m){ m.k='mz'; if(S.isAuth) mzAct(myId(),m); else netSend(Object.assign({t:'gact'},m)); }
+function mzAuthTick(dt){ const M=mzM();
+  for(let i=0;i<2;i++) if(M.lev[i]&&S.t-M.levSeen[i]>1.2) M.lev[i]=0;
+  if(!M.sol[1]&&M.lev[0]&&M.lev[1]&&M.lev[0]!==M.lev[1]){ M.levT+=dt; if(M.levT>=1) mzSolve(1); } else M.levT=0;
+  for(const id in M.inv) M.inv[id]=Math.max(0,M.inv[id]-dt);
+  for(const k of Object.keys(M.frz)){ const id=+k, fp=mzPos(id); if(!fp){ continue; }
+    const helper=hiders().some(h=>h.id!==id&&!h.out&&!mzIsFrz(h.id)&&physDist(h,fp)<1.4*T);
+    M.frz[k]=helper?Math.min(1,M.frz[k]+dt/2.5):Math.max(0,M.frz[k]-dt*.5);
+    if(M.frz[k]>=1){ delete M.frz[k]; M.inv[id]=3; mzFrzFx(id,false); } }
+  const act=hiders().filter(h=>!h.out); if(act.length&&act.every(h=>mzIsFrz(h.id))) authEnd('allfrozen'); }
+function mzSnap(){ const M=mzM(); return [M.sol.join(''),M.mir.join(''),M.lev.map(v=>v?1:0).join(''),M.fuse.map(v=>v==='f'?0:v==='b'?-1:v),Object.keys(M.frz).map(k=>[+k,Math.round(M.frz[k]*100)]),M.seen,Math.round(M.levT*100)]; }
+function mzApply(a){ const M=mzM(); if(!M||!Array.isArray(a)) return;
+  if(typeof a[0]==='string') a[0].split('').forEach((v,i)=>{ if(v==='1'&&!M.sol[i]){ M.sol[i]=1; mzSolvedFx(i); } });
+  if(M.sol.every(v=>v)) S.G.allOn=true;
+  if(typeof a[1]==='string') M.mir=a[1].split('').map(Number);
+  if(typeof a[2]==='string') M.lev=a[2].split('').map(Number);
+  if(Array.isArray(a[3])) M.fuse=a[3].map(v=>v===0?'f':v===-1?'b':+v);
+  if(Array.isArray(a[4])){ const nf={}; a[4].forEach(([id,p])=>nf[id]=p/100); for(const id in nf) if(M.frz[id]==null) mzFrzFx(+id,true); for(const id in M.frz) if(nf[id]==null) mzFrzFx(+id,false); M.frz=nf; }
+  M.seen=a[5]?1:0; M.levT=(+a[6]||0)/100; mzBeam(); }
+/* ---- local player: what's near, use, hold ---- */
+function mzNear(){ const G=S.G, M=G.mz, p=S.player; let best=null, bs=1e9;
+  const sc=(x,y,d)=>{ const ang=Math.abs(((Math.atan2(y-p.y,x-p.x)-p.a)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI); return d+ang*30; };
+  for(const o of G.mzSt){ const d=rectDist(p,o); if(d>44) continue; const s=sc(o.cx,o.cy,d); if(s<bs){ bs=s; best={k:o.mz,o}; } }
+  G.mzFusePts.forEach((f,i)=>{ if(M.fuse[i]!=='f') return; const d=dist(p,f); if(d>T) return; const s=sc(f.x,f.y,d)-12; if(s<bs){ bs=s; best={k:'fuse',i,f}; } });
+  if(!best) DOORS.forEach((d,i)=>{ if(d.open) return; const c=tc(d.x,d.y), dd=dist(p,c); if(dd>T*1.6) return; const s=sc(c.x,c.y,dd)+20; if(s<bs){ bs=s; best={k:'door',i}; } });
+  return best; }
+function mzUse(){ if(!S||S.over||S.paused||S.out||S.stun>0) return; if(S.frz) return toast('🥶 You’re frozen! Wait for your friend.'); if(S.pzOpen) return;
+  const G=S.G, M=G.mz, u=mzNear(); if(!u) return toast('Walk up to a puzzle, a fuse or a door.');
+  switch(u.k){
+    case 'plaque': { const h=mzHalf(), s=M.code.split('').map((d,i)=>(i>>1)===h?d:'_').join(' '); G.mzRead=true; SFX.beep(660); toast(`🪧 Your part of the code: ${s} — ask your friend for the rest!`); break; }
+    case 'keypad': if(M.sol[0]) return toast('✅ This door is already open.'); mzOpenKeypad(); break;
+    case 'lever': toast(isTouch?'Hold 🔧 Use to pull the lever — your friend must pull the other one!':'Hold F to pull the lever — your friend must pull the other one!'); break;
+    case 'mirror': mzSend({a:'mir',i:u.o.mi}); SFX.clang&&SFX.clang(); break;
+    case 'lamp': case 'sensor': toast('💡 Turn the mirrors 🪞 so the light beam reaches the 🎯 sensor.'); break;
+    case 'fuse': if(M.fuse.includes(myId())) return toast('🔋 You can carry one fuse at a time.'); mzSend({a:'pick',i:u.i}); SFX.pop&&SFX.pop(); break;
+    case 'fusebox': if(M.fuse.includes(myId())){ mzSend({a:'fuse'}); SFX.wrench(); } else toast(`🔌 Fuses in the box: ${M.fuse.filter(v=>v==='b').length}/3. Find the 🔋 fuses!`); break;
+    case 'wires': if(M.sol[4]) return toast('✅ The wires are fixed.'); mzOpenWires(); break;
+    case 'exit': toast(G.allOn?'🚪 Walk through the EXIT!':'🔒 The exit opens after all 5 puzzles.'); break;
+    case 'door': toast(`🔒 Locked! ${MZ_PUZ[u.i]||'Solve the puzzle'} to open it.`); break; } }
+function mzLocalTick(dt){ const G=S.G, M=G.mz; if(!M) return; G.mzU=(!S.frz&&!S.pzOpen&&!S.out)?mzNear():null;
+  const hold=(useHeld||keys.has('KeyF'))&&G.mzU&&G.mzU.k==='lever'&&!M.sol[1], li=hold?G.mzU.o.li:-1;
+  if(li>=0){ G.levSend=(G.levSend||0)-dt; if(G.levSend<=0||G.levHeld!==li){ G.levSend=.4; mzSend({a:'lev',i:li,h:1}); } G.levHeld=li; }
+  else if(G.levHeld!=null&&G.levHeld>=0){ mzSend({a:'lev',i:G.levHeld,h:0}); G.levHeld=-1; }
+  if(S.isAuth) mzAuthTick(dt); }
+/* ---- keypad & wire panel overlays ---- */
+function mzPanel(html){ mzClosePanel(); const d=document.createElement('div'); d.id='mzPanel';
+  d.style.cssText='position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(5,4,12,.72);font-family:"Baloo 2",sans-serif;color:#fff';
+  d.innerHTML=`<div style="background:#15121f;border:2px solid #ffd166;border-radius:18px;padding:16px 18px;min-width:280px;max-width:92vw;box-shadow:0 0 28px rgba(255,209,102,.35)">${html}<div style="margin-top:10px;text-align:center"><button id="mzClose" style="font:700 16px 'Baloo 2',sans-serif;padding:6px 18px;border-radius:12px;border:0;background:#3a3350;color:#fff">✕ Close (look up!)</button></div></div>`;
+  document.body.appendChild(d); S.pzOpen=true; $('mzClose').onclick=mzClosePanel; try{ document.exitPointerLock&&document.exitPointerLock(); }catch(e){} return d; }
+function mzClosePanel(){ const d=$('mzPanel'); if(d) d.remove(); if(S) S.pzOpen=false; document.onkeydown=MZK.prev; MZK.prev=null; }
+const MZK={prev:null};
+function mzOpenKeypad(){ let v=''; const keysH=[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}" style="font:800 24px 'Baloo 2',sans-serif;height:54px;border-radius:12px;border:0;background:${k==='✓'?'#2e7d32':k==='⌫'?'#5d4037':'#2a2540'};color:#fff">${k}</button>`).join('');
+  const d=mzPanel(`<div style="text-align:center;font-weight:800;font-size:18px">🔢 Door Code</div><div style="font-size:13px;opacity:.8;text-align:center">Each of you saw half of the code on the 🪧 plaque.</div>
+    <div id="mzDisp" style="margin:10px auto;font:800 34px monospace;letter-spacing:10px;text-align:center;background:#0b0912;border-radius:10px;padding:6px 0">____</div>
+    <div style="display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center">${keysH}</div>`);
+  const show=()=>{ $('mzDisp').textContent=(v+'____').slice(0,4); };
+  const press=k=>{ const M=mzM(); if(!M) return; if(k==='⌫'){ v=v.slice(0,-1); SFX.beep(330); }
+    else if(k==='✓'){ if(v===M.code){ SFX.chime(); mzSend({a:'code'}); mzClosePanel(); return; } SFX.beep(150); vibrate(120); toast('❌ Wrong code! Ask your friend for their half.'); v=''; }
+    else if(v.length<4){ v+=k; SFX.beep(520+v.length*60); } show(); };
+  d.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>press(b.dataset.k));
+  MZK.prev=document.onkeydown; document.onkeydown=e=>{ if(/^[0-9]$/.test(e.key)) press(e.key); else if(e.key==='Backspace') press('⌫'); else if(e.key==='Enter') press('✓'); else if(e.key==='Escape') mzClosePanel(); e.stopPropagation(); }; }
+function mzOpenWires(){ const C=[['#ff3d6e','Red'],['#4fc3f7','Blue'],['#ffd166','Yellow'],['#5bf0a8','Green']], L=C.slice().sort(()=>Math.random()-.5), R=C.slice().sort(()=>Math.random()-.5); let sel=-1; const done=new Set();
+  const btn=(c,i,side)=>`<button data-s="${side}" data-i="${i}" style="display:block;width:64px;height:40px;margin:8px 0;border-radius:10px;border:3px solid #0b0912;background:${c[0]}" aria-label="${c[1]} wire"></button>`;
+  const d=mzPanel(`<div style="text-align:center;font-weight:800;font-size:18px">🔌 Fix the Wires</div><div style="font-size:13px;opacity:.8;text-align:center">Tap a wire on the left, then the same colour on the right.</div>
+    <div style="position:relative;display:flex;justify-content:space-between;width:250px;margin:6px auto"><svg id="mzSvg" width="250" height="230" style="position:absolute;left:0;top:0;pointer-events:none"></svg>
+    <div>${L.map((c,i)=>btn(c,i,'L')).join('')}</div><div>${R.map((c,i)=>btn(c,i,'R')).join('')}</div></div>`);
+  const svg=$('mzSvg'), y=i=>8+20+i*56;
+  const drawLines=()=>{ svg.innerHTML=[...done].map(li=>{ const ri=R.findIndex(c=>c===L[li]); return `<line x1="64" y1="${y(li)}" x2="186" y2="${y(ri)}" stroke="${L[li][0]}" stroke-width="8" stroke-linecap="round"/>`; }).join(''); };
+  d.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i;
+    if(b.dataset.s==='L'){ if(done.has(i)) return; sel=i; d.querySelectorAll('button[data-s="L"]').forEach(x=>x.style.outline=''); b.style.outline='3px solid #fff'; SFX.beep(600); return; }
+    if(sel<0) return toast('Tap a wire on the left first.'); if(R[i]===L[sel]){ done.add(sel); SFX.beep(880); drawLines(); sel=-1; d.querySelectorAll('button[data-s="L"]').forEach(x=>x.style.outline='');
+      if(done.size===4){ SFX.chime(); mzSend({a:'wire'}); setTimeout(mzClosePanel,600); } }
+    else { SFX.beep(150); vibrate(100); toast('⚡ Zap! Wrong colour — try again.'); sel=-1; d.querySelectorAll('button[data-s="L"]').forEach(x=>x.style.outline=''); } }); }
+/* ---- HUD & 2D overlay ---- */
+function mzHud(){ const G=S.G, M=G&&G.mz; if(!M) return; const n=M.sol.filter(v=>v).length, nx=M.sol.indexOf(0), useW=isTouch?'🔧 Use':'F';
+  const half=G.mzRead?` • 🪧 ${M.code.split('').map((d,i)=>(i>>1)===mzHalf()?d:'_').join('')}`:'';
+  const watch=M.seen?'<span style="color:#5bf0a8">👁 The statue is being watched</span>':'<span style="color:#ff3d6e">⚠️ NOBODY is looking — it’s moving!</span>';
+  $('objective').innerHTML=`${G.allOn?'🚪 Run to the EXIT!':`🧩 ${n}/5 • ${MZ_PUZ[nx]}`}${!M.sol[0]?half:''} • ⏱ ${fmt(S.timeLeft)}<br><span style="font-size:.85em">${watch}</span>`;
+  $('hearts').textContent=S.frz?'🥶':'🗿'; $('batWrap').hidden=true;
+  const u=G.mzU; let msg='';
+  const fz=Object.keys(M.frz).map(Number).filter(id=>id!==myId()).map(id=>({id,p:mzPos(id),v:M.frz[id]})).find(f=>f.p&&physDist(S.player,f.p)<2.2*T);
+  if(S.frz) msg=`🥶 Frozen! ${Math.round((M.frz[myId()]||0)*100)}% — your friend must stand right next to you.`;
+  else if(fz) msg=`💚 Stay close to unfreeze ${mzPlayerName(fz.id)}… ${Math.round(fz.v*100)}% — and keep watching!`;
+  else if(u){ const carrying=M.fuse.includes(myId());
+    msg=u.k==='keypad'?(M.sol[0]?'✅ Door open':`${useW} — type the door code 🔢`):u.k==='plaque'?`${useW} — read your half of the code 🪧`
+      :u.k==='lever'?(M.sol[1]?'✅ Levers done':`Hold ${useW} — pull the lever 🕹️ ${M.lev.filter(v=>v).length}/2 pulled${M.levT>0?` • ${Math.round(M.levT*100)}%`:''}`)
+      :u.k==='mirror'?`${useW} — turn the mirror 🪞`:u.k==='lamp'||u.k==='sensor'?(M.sol[2]?'✅ Sensor lit':'💡 Send the light beam to the 🎯 sensor')
+      :u.k==='fuse'?(carrying?'🔋 You already carry a fuse':`${useW} — pick up the fuse 🔋`):u.k==='fusebox'?(carrying?`${useW} — put the fuse in 🔌`:`🔌 Fuses: ${M.fuse.filter(v=>v==='b').length}/3`)
+      :u.k==='wires'?(M.sol[4]?'✅ Wires fixed':`${useW} — fix the wires 🔌`):u.k==='exit'?(G.allOn?'🚪 EXIT — walk through!':'🔒 Exit: solve all 5 puzzles'):`🔒 Locked — ${MZ_PUZ[u.i]}`; }
+  else if(M.fuse.includes(myId())) msg='🔋 Carrying a fuse — bring it to the 🔌 fuse box in the Archive.';
+  $('prompt').textContent=msg; $('prompt').classList.toggle('show',!!msg); }
+function mzOverlay(t){ const M=mzM(); if(!M||S.role==='nav') return; const c=ctx, Wd=cv.width, Hd=cv.height, p=S.player;
+  c.save(); c.setTransform(1,0,0,1,0,0);
+  if(S.frz){ c.fillStyle='rgba(120,170,220,.28)'; c.fillRect(0,0,Wd,Hd); c.font=`800 ${Math.round(34*dpr)}px "Baloo 2",sans-serif`; c.textAlign='center'; c.fillStyle='#e3f2fd'; c.fillText('🥶 FROZEN',Wd/2,Hd*.42); }
+  else if(!M.seen&&S.t>=M.wake){ const a=.18+.14*Math.sin(t*9); const g=c.createRadialGradient(Wd/2,Hd/2,Math.min(Wd,Hd)*.3,Wd/2,Hd/2,Math.max(Wd,Hd)*.7); g.addColorStop(0,'rgba(255,0,60,0)'); g.addColorStop(1,`rgba(255,0,60,${a})`); c.fillStyle=g; c.fillRect(0,0,Wd,Hd); }
+  for(const s of S.creatures){ const d=physDist(s,p); if(d>16*T||regionOf(s.x)!==regionOf(p.x)) continue; let da=Math.atan2(s.y-p.y,s.x-p.x)-p.a; da=Math.atan2(Math.sin(da),Math.cos(da));
+    if(Math.abs(da)<MZ.fov&&los(p,s)) continue; const r=Math.min(Wd,Hd)*.36, x=Wd/2+Math.sin(da)*r, y=Hd/2-Math.cos(da)*r*.8;
+    c.translate(x,y); c.rotate(da); c.fillStyle=`rgba(255,61,110,${.6+.4*Math.sin(t*8)})`; c.beginPath(); c.moveTo(0,-18*dpr); c.lineTo(13*dpr,8*dpr); c.lineTo(-13*dpr,8*dpr); c.closePath(); c.fill();
+    c.rotate(-da); c.font=`${Math.round(18*dpr)}px ${EMOJI_FONT}`; c.textAlign='center'; c.fillText('🗿',0,28*dpr); c.setTransform(1,0,0,1,0,0); }
+  c.restore(); }
+/* ---- intro picture (drawn, no file) ---- */
+function mzArt(){ const c=mk(640,360), x=c.getContext('2d'); const g=x.createLinearGradient(0,0,0,360); g.addColorStop(0,'#0d0b1c'); g.addColorStop(1,'#2a2238'); x.fillStyle=g; x.fillRect(0,0,640,360);
+  x.fillStyle='#3b3350'; for(let i=0;i<5;i++){ x.fillRect(60+i*120,80,26,230); } x.beginPath(); x.moveTo(30,80); x.lineTo(320,20); x.lineTo(610,80); x.closePath(); x.fill();
+  x.fillStyle='rgba(255,209,102,.18)'; x.beginPath(); x.moveTo(150,330); x.lineTo(420,170); x.lineTo(460,230); x.closePath(); x.fill();
+  x.fillStyle='#d9c9a3'; x.beginPath(); x.ellipse(470,170,22,30,0,0,7); x.fill(); x.fillRect(456,195,28,80); x.fillRect(456,272,11,40); x.fillRect(473,272,11,40);
+  x.fillStyle='#b3261e'; x.fillRect(466,158,8,18); x.fillStyle='#1b1b1b'; x.beginPath(); x.arc(460,170,3,0,7); x.arc(480,170,3,0,7); x.fill();
+  x.fillStyle='#111'; x.beginPath(); x.arc(150,262,16,0,7); x.fill(); x.fillRect(138,276,24,40); x.beginPath(); x.arc(200,270,13,0,7); x.fill(); x.fillRect(190,282,20,34);
+  x.fillStyle='#fff'; x.font='800 34px "Baloo 2",sans-serif'; x.fillText('🗿 Museo ng Gabi',24,348); return c.toDataURL('image/png'); }
+/* ---- 3D ---- */
+function mzLoadGLB(){ if(MZ.glb||MZ.loading||MZ.fail||!window.THREE||!THREE.GLTFLoader) return; MZ.loading=true;
+  fetch('models/statue173.glb').then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.arrayBuffer(); })
+    .then(b=>new THREE.GLTFLoader().parse(b,'',g=>{ g.scene.traverse(o=>{ if(o.isMesh){ const m=o.material; o.material=new THREE.MeshPhongMaterial({map:m.map||null,emissiveMap:m.map||null,emissive:0x6a5c48,color:0xffffff,shininess:12}); if(o.material.map) o.material.map.encoding=THREE.sRGBEncoding; } }); MZ.glb=g.scene; MZ.loading=false; },e=>{ MZ.fail=true; MZ.loading=false; console.warn('statue',e); }))
+    .catch(e=>{ MZ.fail=true; MZ.loading=false; console.warn('statue model not found — using the normal monster',e); }); }
+function mzTexText(lines,bg,fg,w,h){ const c=mk(w||256,h||160), x=c.getContext('2d'); x.fillStyle=bg; x.fillRect(0,0,c.width,c.height); x.fillStyle=fg; x.textAlign='center'; x.textBaseline='middle';
+  lines.forEach((l,i)=>{ x.font=l[2]||`800 ${l[1]}px "Baloo 2",${EMOJI_FONT}`; x.fillText(l[0],c.width/2,(i+.5)*c.height/lines.length); }); return texOf(c); }
+function v16Build3D(sc){ R3.mz=null; if(!ST.stare||!S||!S.G||!S.G.mz) return; mzLoadGLB(); const M=S.G.mz, Z={st:[],statues:[],beamKey:''};
+  const ph=(c,e,sh)=>new THREE.MeshPhongMaterial({color:c,emissive:e||0,shininess:sh==null?30:sh});
+  const add=(g,m,x,y,z)=>{ m.position.set(x||0,y||0,z||0); g.add(m); return m; };
+  const cyl=(r1,r2,h,mat,seg)=>new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg||20),mat), box=(w,h,d,mat)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat), sph=(r,mat)=>new THREE.Mesh(new THREE.SphereGeometry(r,18,12),mat);
+  const h=mzHalf(), half=M.code.split('').map((d,i)=>(i>>1)===h?d:'_').join(' ');
+  for(const o of OBJS){ if(!o.np) continue; const g=new THREE.Group(); g.position.set(lxOf(o.cx)/T,o.f*FH,o.cy/T); const it={o,g};
+    switch(o.mz){
+      case 'keypad': add(g,cyl(.1,.13,1,ph(0x37474f)),0,.5,0); { const pn=add(g,box(.34,.42,.06,new THREE.MeshPhongMaterial({map:mzTexText([['1 2 3',30],['4 5 6',30],['7 8 9',30],['0',30]],'#1c2430','#9be7ff',128,160),emissive:0x112233})),0,1.05,0); pn.rotation.y=-Math.PI/2; pn.rotation.x=-.3; }
+        it.led=add(g,sph(.045,ph(0xff3d6e,0x661122)),0,1.32,0); break;
+      case 'plaque': add(g,cyl(.05,.07,1,ph(0x5d4037)),0,.5,0); { const pl=add(g,box(.8,.5,.05,new THREE.MeshPhongMaterial({map:mzTexText([['🪧 DOOR CODE',38],[half.replace(/_/g,'?'),66,'bold 66px monospace'],['(your half)',28]],'#b08d57','#1b1209',384,240),emissive:0x221a0e})),0,1.1,0); pl.rotation.x=-.25; } break;
+      case 'lever': add(g,box(.5,.2,.4,ph(0x37474f)),0,.1,0); { const pv=new THREE.Group(); pv.position.set(0,.2,0); g.add(pv); add(pv,cyl(.03,.03,.6,ph(0x9e9e9e)),0,.3,0); add(pv,sph(.07,ph(0xff3d6e,0x330811)),0,.62,0); pv.rotation.x=-.6; it.arm=pv; }
+        it.led=add(g,sph(.04,ph(0xff3d6e,0x661122)),.2,.24,.15); break;
+      case 'lamp': add(g,cyl(.18,.22,.7,ph(0x3e3a4a)),0,.35,0); { const hd=add(g,cyl(.16,.26,.4,ph(0xffd166,0xaa7700)),0,.9,0); hd.rotation.z=Math.PI/2; } break;
+      case 'sensor': add(g,cyl(.16,.2,.8,ph(0x2b2b38)),0,.4,0); it.led=add(g,sph(.16,ph(0xff3d6e,0x660a1e)),0,.95,0); break;
+      case 'mirror': add(g,cyl(.14,.18,.6,ph(0x5d5a6e)),0,.3,0); { const mr=new THREE.Group(); mr.position.set(0,.95,0); g.add(mr); add(mr,box(.72,.62,.04,ph(0xcfd8dc,0x334455,90)),0,0,0); add(mr,box(.78,.68,.02,ph(0x6d4c41)),0,0,-.03); it.mir=mr; } break;
+      case 'fusebox': add(g,box(.7,1.1,.4,ph(0x455a64)),0,.55,0); it.slots=[0,1,2].map(i=>add(g,sph(.06,ph(0x333333)),-.2+i*.2,.8,.21)); break;
+      case 'wires': add(g,box(.8,1.1,.3,ph(0x263238)),0,.55,0); { const pn=add(g,box(.62,.5,.02,new THREE.MeshPhongMaterial({map:mzTexText([['🔴 🔵',34],['🟡 🟢',34]],'#101418','#fff',128,128),emissive:0x111111})),0,.75,.16); }
+        it.led=add(g,sph(.05,ph(0xff3d6e,0x661122)),0,1.2,.16); break;
+      case 'exit': add(g,box(.2,1.7,1.9,ph(0x2e7d32)),-.35,.85,0); it.sign=add(g,box(.1,.3,.9,new THREE.MeshPhongMaterial({map:mzTexText([['EXIT',70]],'#0a2a12','#5bf0a8',256,96),emissive:0x0b3a16})),-.2,1.85,0); it.sign.rotation.y=Math.PI/2; break; }
+    sc.add(g); R3.gxObjs.push(g); Z.st.push(it); }
+  Z.fuses=S.G.mzFusePts.map(f=>{ const g=new THREE.Group(); const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texOf((()=>{ const c=mk(96,96), x=c.getContext('2d'); x.font=`64px ${EMOJI_FONT}`; x.textAlign='center'; x.textBaseline='middle'; x.fillText('🔋',48,52); return c; })()),transparent:true,depthWrite:false})); s.scale.set(.38,.38,1); g.add(s);
+    const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:texOf(glowCanvas('#5bf0a8')),fog:false,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); gl.scale.set(.8,.8,1); g.add(gl);
+    g.position.set(lxOf(f.x)/T,.5,f.y/T); sc.add(g); R3.gxObjs.push(g); return g; });
+  Z.beam=new THREE.Group(); sc.add(Z.beam); R3.gxObjs.push(Z.beam); Z.beamMat=new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false});
+  R3.mz=Z; }
+function mzBuildBeam(Z,M){ while(Z.beam.children.length) Z.beam.remove(Z.beam.children[0]); const b=mzBeam(); if(!b) return; const P=b.pts.map(([x,y])=>new THREE.Vector3(x+.5,.95,y+.5));
+  for(let i=1;i<P.length;i++){ const a=P[i-1], c=P[i], L=a.distanceTo(c); if(L<.01) continue; const m=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,L,8),Z.beamMat); m.position.copy(a).add(c).multiplyScalar(.5); m.lookAt(c); m.rotateX(Math.PI/2); Z.beam.add(m); } }
+function v16Render3D(t,dt){ const Z=R3.mz, M=mzM(); if(!Z||!M||!ST.stare) return;
+  if(Z.beamKey!==M.beamKey){ Z.beamKey=M.beamKey; mzBuildBeam(Z,M); } Z.beamMat.opacity=.65+.25*Math.sin(t*10);
+  for(const it of Z.st){ const o=it.o;
+    if(o.mz==='keypad') it.led.material.color.setHex(M.sol[0]?0x5bf0a8:0xff3d6e);
+    if(o.mz==='lever'){ const on=M.lev[o.li]||M.sol[1]; it.arm.rotation.x+=((on?.6:-.6)-it.arm.rotation.x)*Math.min(1,dt*10); it.led.material.color.setHex(M.sol[1]?0x5bf0a8:on?0xffd166:0xff3d6e); }
+    if(o.mz==='mirror'){ const tg=M.mir[o.mi]?-Math.PI/4:Math.PI/4; it.mir.rotation.y+=(tg-it.mir.rotation.y)*Math.min(1,dt*8); }
+    if(o.mz==='sensor'){ const on=M.sol[2]||(M.beam&&M.beam.hit); it.led.material.color.setHex(on?0x5bf0a8:0xff3d6e); it.led.material.emissive.setHex(on?0x1a7a44:0x660a1e); }
+    if(o.mz==='fusebox') it.slots.forEach((s,i)=>s.material.color.setHex(i<M.fuse.filter(v=>v==='b').length?0x5bf0a8:0x333333));
+    if(o.mz==='wires') it.led.material.color.setHex(M.sol[4]?0x5bf0a8:0xff3d6e);
+    if(o.mz==='exit') it.sign.material.emissive.setHex(S.G.allOn?(Math.sin(t*6)>0?0x2f9e55:0x0b3a16):0x0b1a10); }
+  Z.fuses.forEach((g,i)=>{ const v=M.fuse[i]; g.visible=v==='f'; g.position.y=.5+Math.sin(t*3+i)*.08; });
+  if(!MZ.glb){ if(!MZ.loading&&!MZ.fail) mzLoadGLB(); return; }
+  S.creatures.forEach((c,i)=>{ let g=Z.statues[i]; if(!g){ g=MZ.glb.clone(true); g.scale.setScalar(1.35); { const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:texOf(glowCanvas('#ffcf8a')),fog:false,transparent:true,opacity:.32,depthWrite:false,blending:THREE.AdditiveBlending})); hl.scale.set(1.1,1.5,1); hl.position.set(0,.5,0); g.add(hl); } R3.scene.add(g); R3.gxObjs.push(g); Z.statues[i]=g; g.userData.face=0; g.userData.px=c.x; g.userData.py=c.y; }
+    const mvx=c.x-g.userData.px, mvy=c.y-g.userData.py; if(Math.hypot(mvx,mvy)>.5) g.userData.face=Math.atan2(mvy,mvx); g.userData.px=c.x; g.userData.py=c.y;
+    g.visible=true; g.position.set(lxOf(c.x)/T,zOf(c),c.y/T); g.rotation.y=Math.PI/2-g.userData.face; });
+  for(let i=S.creatures.length;i<Z.statues.length;i++) Z.statues[i].visible=false;
+  if(R3.skels) R3.skels.forEach(SK=>SK.G.visible=false); }
+/* ---- hook into the game (wrappers keep the original behaviour everywhere else) ---- */
+{ const _ngs=newGensState; newGensState=function(mp){ const G=_ngs(mp); if(ST&&ST.stare) mzInit(G,mp); return G; }; }
+{ const _ngg=newGensGame; newGensGame=function(mp){ _ngg(mp); if(!ST||!ST.stare||!S) return; S.frz=false; S.pzOpen=false; S.flashOn=S.role!=='nav'; $('batWrap').hidden=true; $('bWhistle').hidden=true;
+    banner('🗿 Museo ng Gabi'); showIntro(mzArt(),'🗿 Museo ng Gabi','The statue moves only when NOBODY is looking. One of you watches, one of you solves!');
+    setTimeout(()=>{ if(S&&S.G&&S.G.mz&&!S.over) toast('👁 Keep your eyes on the statue! If you BOTH look away, it moves closer.'); },2600);
+    setTimeout(()=>{ if(S&&S.G&&S.G.mz&&!S.over) toast('🪧 Read the plaque — you each see half of the door code.'); },5600); }; }
+{ const _uc=updCreature; updCreature=function(c,dt,hs){ if(ST&&ST.stare&&S.mode==='gens'&&S.G&&S.G.mz) return mzCreature(c,dt,hs); return _uc(c,dt,hs); }; }
+{ const _ca=creatureAudio; creatureAudio=function(c,dt,moved){ if(ST&&ST.stare&&S.mode==='gens') return mzAudio(c,dt,moved); return _ca(c,dt,moved); }; }
+{ const _ut=useTap; useTap=function(){ if(S&&S.mode==='gens'&&ST&&ST.stare&&S.G&&S.G.mz) return mzUse(); return _ut(); }; }
+{ const _ga=gensAct; gensAct=function(from,m){ if(m&&m.k==='mz') return mzAct(from,m); return _ga(from,m); }; }
+{ const _gt=gensTick; gensTick=function(dt){ _gt(dt); if(S&&!S.over&&ST&&ST.stare&&S.G&&S.G.mz) mzLocalTick(dt); }; }
+{ const _as=applySnap; applySnap=function(m){ _as(m); if(m&&m.mz&&S&&S.G&&S.G.mz) mzApply(m.mz); }; }
+{ const _dgo=drawGensOverlay; drawGensOverlay=function(t){ _dgo(t); if(ST&&ST.stare&&S&&S.G&&S.G.mz) mzOverlay(t); }; }
+{ const _smp=showMPEnd; showMPEnd=function(r){ const st=ST&&ST.stare; _smp(r); if(!st) return; mzClosePanel();
+    const win=r==='win'; $('endEmoji').textContent=win?'🌅':'🗿'; $('endTitle').textContent=win?'You escaped the Museo ng Gabi!':'The statue froze you both!';
+    const M=mzM(), n=M?M.sol.filter(v=>v).length:0; $('endText').textContent=win?`You solved all 5 puzzles in ${fmt(Math.round(900-S.timeLeft))}. Great teamwork — nobody blinked!`:`You solved ${n}/5 puzzles. Take turns: one watches the statue while the other works.`; }; }
 
 /* ================= WI-FI NETWORK ================= */
 const PORT=47730;
@@ -3897,7 +4171,7 @@ function renderLan(){ if($('lan').hidden) return;
     const st={}; if(L.mode==='gens'&&NET.isHost&&!(STAGES[L.stage]&&STAGES[L.stage].gens)) L.stage=GENS_STAGE; if(L.mode!=='gens'&&NET.isHost&&STAGES[L.stage]&&STAGES[L.stage].gens) L.stage=0;
   STAGES.forEach((s,i)=>{ if(!s.hunt&&(L.mode==='gens'?s.gens:!s.gens)) st[i]=`${s.emoji} ${s.name}`; }); renderChips('lStage',st,L.stage,k=>set('stage',+k));
     renderChips('lMode',MODES,L.mode,k=>set('mode',k));
-    const ty={random:'🎲 Random'}; ps.forEach(p=>ty[p.id]=p.name); renderChips('lTaya',ty,L.taya,k=>set('taya',k)); $('lTayaWrap').hidden=!(L.mode==='taya'||L.mode==='gens'); $('lTayaLbl').textContent=L.mode==='gens'?'Who is the Navigator? 🗺':'Who is Taya?';
+    const ty={random:'🎲 Random'}; ps.forEach(p=>ty[p.id]=p.name); renderChips('lTaya',ty,L.taya,k=>set('taya',k)); $('lTayaWrap').hidden=!(L.mode==='taya'||L.mode==='gens')||(L.mode==='gens'&&!!(STAGES[L.stage]&&STAGES[L.stage].stare)); $('lTayaLbl').textContent=L.mode==='gens'?'Who is the Navigator? 🗺':'Who is Taya?';
     renderChips('lAi',{0:'None',1:'1',2:'2'},L.ai,k=>set('ai',+k)); $('lAiWrap').hidden=L.mode!=='taya';
     const df={}; for(const k in DIFF) df[k]=DIFF[k].label; renderChips('lDiff',df,L.diff,k=>set('diff',k));
     $('startMpBtn').disabled=ps.length<2; $('lobbyWait').textContent=ps.length<2?'Waiting for at least one more player…':''; }
@@ -3906,9 +4180,9 @@ function renderLan(){ if($('lan').hidden) return;
 function hostStart(){ const ps=Object.values(NET.players); if(ps.length<2) return toast('Need at least 2 players.'); const L=NET.lobby; const gst=L.mode==='gens'?(STAGES[L.stage]&&STAGES[L.stage].gens?L.stage:GENS_STAGE):L.stage; loadStage(gst);
   let taya=0; if(L.mode==='taya'){ taya=L.taya==='random'?pick(ps).id:+L.taya; if(!NET.players[taya]) taya=pick(ps).id; }
   const bots=L.mode==='seek'?HIDES.slice().sort(()=>Math.random()-.5).slice(0,5).map(o=>OBJS.indexOf(o)):[];
-  let nav=0, ch='', dbits=''; if(L.mode==='gens'){ nav=L.taya==='random'?pick(ps).id:+L.taya; if(!NET.players[nav]) nav=pick(ps).id;
+  let nav=0, ch='', dbits=''; if(L.mode==='gens'){ nav=L.taya==='random'?pick(ps).id:+L.taya; if(!NET.players[nav]) nav=pick(ps).id; if(STAGES[gst].stare) nav=0;
     const cs=OBJS.filter(o=>o.n==='Supply Chest'), idx=cs.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,10); ch=cs.map((_,i)=>idx.includes(i)?'1':'0').join(''); dbits=DOORS.map(()=>Math.random()<.45?'1':'0').join(''); }
-  const m={t:'start',mon:labClean(labActive()),stage:gst,mode:L.mode,ai:L.ai,diff:L.diff,taya,bots,nav,ch,do:dbits}; netSend(m); newGame(L.mode,m); lobbyBroadcast(); }
+  const m={t:'start',mon:labClean(labActive()),stage:gst,mode:L.mode,ai:L.ai,diff:L.diff,taya,bots,nav,ch,do:dbits,mzc:STAGES[gst].stare?mzMakeCode():undefined}; netSend(m); newGame(L.mode,m); lobbyBroadcast(); }
 
 /* ================= GAME STATE ================= */
 let S=null, userPaused=false;
@@ -4161,7 +4435,7 @@ function update(dt){ if(S.mode==='giant') return updateGiant(dt); if(S.mode==='h
   if(keys.has('KeyA')) st-=1; if(keys.has('KeyD')) st+=1;
   const m=Math.hypot(fw,st); if(m>1){ fw/=m; st/=m; }
   if(S.hold>0) S.hold-=dt;
-  const frozen=S.stun>0||S.hold>0||(S.role==='taya'&&S.countdown>0)||S.role==='nav'||!!S.monOpen;
+  const frozen=S.stun>0||S.hold>0||(S.role==='taya'&&S.countdown>0)||S.role==='nav'||!!S.monOpen||!!S.frz||!!S.pzOpen;
   if(S.vent&&!frozen) ventMove(dt,fw); else if(S.vent) S.vent.moving=false;
   const moving=m>.15&&!p.hidden&&!p.searching&&!frozen&&!S.vent, running=moving&&!S.out&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||runHeld);
   if(moving){ const base=S.role==='taya'?(running?235:150):S.out?170:(running?220:130), sp=base*dt, ca=Math.cos(p.a), sa=Math.sin(p.a), ox=p.x, oy=p.y;
@@ -4193,7 +4467,7 @@ function update(dt){ if(S.mode==='giant') return updateGiant(dt); if(S.mode==='h
     if(S.net){ S.snapT-=dt; if(S.snapT<=0){ S.snapT=.1; netSend({t:'snap',tl:+S.timeLeft.toFixed(1),cd:+S.countdown.toFixed(1),
       c:S.creatures.map(c=>[Math.round(c.x),Math.round(c.y),CODE[c.state]||'p',c.mark||'',c.fk||'',(c.state==='chase'||c.state==='check')?(c.state==='check'?c.checkFor:c.tid):0,c.peekObj&&(c.state==='peek'||c.state==='inspect')?OBJS.indexOf(c.peekObj):-1,c.state==='stare'&&c.stareCam!=null?c.stareCam:-1]),
       g:S.G?S.G.gens.map(g=>g.on?100:Math.round(g.p*99)):undefined, d:S.G?DOORS.map(d=>d.open?1:0).join(''):undefined, k:S.G?S.G.chests.map(c=>c.open?1:0).join(''):undefined, kd:S.G&&S.G.school?S.G.kids.map(k=>[Math.round(k.x),Math.round(k.y)]):undefined,
-      b:S.bots.map(b=>[OBJS.indexOf(b.obj),b.found?1:0])}); } }
+      b:S.bots.map(b=>[OBJS.indexOf(b.obj),b.found?1:0]), mz:S.G&&S.G.mz?mzSnap():undefined}); } }
   } else {
     for(const c of S.creatures){ if(c.tx==null) continue; const ox=c.x, oy=c.y; c.x+=(c.tx-c.x)*Math.min(1,dt*10); c.y+=(c.ty-c.y)*Math.min(1,dt*10); c.t+=dt; creatureAudio(c,dt,Math.hypot(c.x-ox,c.y-oy)>.3); }
   }
@@ -4202,7 +4476,7 @@ function update(dt){ if(S.mode==='giant') return updateGiant(dt); if(S.mode==='h
   if(S.net){ for(const q of Object.values(NET.players)){ if(q.me||!q.st) continue; const st=q.st; if(q.rx==null){ q.rx=st.x; q.ry=st.y; }
       const ox=q.rx, oy=q.ry; q.rx+=(st.x-q.rx)*Math.min(1,dt*12); q.ry+=(st.y-q.ry)*Math.min(1,dt*12); q.acc=(q.acc||0)+Math.hypot(q.rx-ox,q.ry-oy); if(q.role==='nav'||S.role==='nav') continue;
       if(q.acc>46){ q.acc=0; const d=Math.hypot(q.rx-p.x,q.ry-p.y); if(d<6*T&&!st.out&&st.h<0&&!(q.role==='taya'&&S.countdown>0)){ const v=(1-d/(6*T)); if(q.role==='taya') SFX.mstep(.05+.25*v,relPan({x:q.rx,y:q.ry})); else SFX.pstep(.02+.08*v,relPan({x:q.rx,y:q.ry})); } } }
-    S.sendT-=dt; if(S.sendT<=0){ S.sendT=1/15; netSend({t:'st',x:Math.round(p.x),y:Math.round(p.y),a:+p.a.toFixed(2),h:p.hidden?OBJS.indexOf(p.hidden):-1,n:Math.round(S.noise),hp:S.hearts,out:S.out?1:0,b:S.G?Math.round(S.G.bat):undefined,L:S.flashOn?1:0,v:S.vent?1:0,hl:S.helper?1:0}); } }
+    S.sendT-=dt; if(S.sendT<=0){ S.sendT=1/15; netSend({t:'st',x:Math.round(p.x),y:Math.round(p.y),a:+p.a.toFixed(2),h:p.hidden?OBJS.indexOf(p.hidden):-1,n:Math.round(S.noise),hp:S.hearts,out:S.out?1:0,b:S.G?Math.round(S.G.bat):undefined,L:S.flashOn?1:0,v:S.vent?1:0,hl:S.helper?1:0,pz:S.pzOpen?1:0}); } }
   let near=1e9; if(S.role==='hider'&&!S.out){ for(const c of S.creatures) near=Math.min(near,physDist(c,p)); const ty=S.mode==='taya'&&S.countdown<=0&&S.role!=='taya'?tayaEntity():null; if(ty) near=Math.min(near,physDist(ty,p)); }
   S.hbT-=dt; if(near<380&&S.hbT<=0){ SFX.thump(); S.hbT=.32+(near/380)*.9; if(near<160) S.shake=Math.max(S.shake,1.5); }
   S.nearest=near; if(S.shake>0) S.shake=Math.max(0,S.shake-dt*6);
@@ -4332,7 +4606,7 @@ function build3D(){ R3.built=R3.want; const sc=R3.scene;
   const inst={};
   for(const o of OBJS){ const gk=(ST.school||o.n==='Vending Machine')&&SG_OBJM[o.n], gm=gk&&GLBM[gk], face=o.face||(o.h>o.w?'e':'s');
     if(gm&&!o.hide){ (inst[gk]||(inst[gk]=[])).push({x:lxOf(o.cx)/T,y:o.f*FH,z:o.cy/T,face}); continue; }
-    const m=gm?glbMesh(gm,face):buildProp(o); m.position.set(lxOf(o.cx)/T,o.f*FH,o.cy/T); sc.add(m); R3.static.push(m); R3.objMesh.set(o,m); }
+    if(o.np) continue; const m=gm?glbMesh(gm,face):buildProp(o); m.position.set(lxOf(o.cx)/T,o.f*FH,o.cy/T); sc.add(m); R3.static.push(m); R3.objMesh.set(o,m); }
   if(ST.school){ for(const d of ST.decor||[]) if(GLBM[d.m]) (inst[d.m]||(inst[d.m]=[])).push({x:d.x,y:(d.f||0)*FH+(d.dy||0),z:d.z,face:d.face,sx:d.sx,sy:d.sy});
     const gp=sgGround(); sc.add(gp); R3.static.push(gp); }
   for(const m of glbChunks(inst)){ sc.add(m); R3.static.push(m); }
@@ -4399,7 +4673,7 @@ function render3D(){ const t=performance.now()/1000, p=S.player, D=DIFF[S.diff],
     if(q.role==='taya'){ if(S.mode==='taya'&&S.countdown>0) continue; const h=1.38; sprite3(si++,texOf(creatureSprite(playerFace(q),true)),qx,qz+h/2,qy,h*96/140,h,1,false); labels.push({x:qx,y:qz+h+.12,z:qy,t:q.name,col:'#ff3d6e',o:pos}); }
     else { if(q.st.h>=0) continue; const h=.95; sprite3(si++,texOf(kidSprite(q.color)),qx,qz+h/2,qy,h*64/112,h,1,false); labels.push({x:qx,y:qz+h+.1,z:qy,t:q.name,col:q.color,o:pos}); } }
   if(R3.inXR) si=vrTextSprites(si,marks,labels,t,ref); for(let i=si;i<R3.spr.length;i++) R3.spr[i].visible=false; for(let i=ei;i<R3.eyes.length;i++) R3.eyes[i].visible=false;
-  { const nw=performance.now()/1000, d15=Math.min(.05,nw-(FX15.lt||nw)); FX15.lt=nw; v15Render3D(t,d15); }
+  { const nw=performance.now()/1000, d15=Math.min(.05,nw-(FX15.lt||nw)); FX15.lt=nw; v15Render3D(t,d15); v16Render3D(t,d15); }
   { const sch=S.G&&S.G.school, cf=sch&&ST.big?42:90; if(R3.camera.far!==cf){ R3.camera.far=cf; R3.camera.updateProjectionMatrix(); } if(!sch){ R3.hemi.color.setHex(0x6677bb); R3.hemi.groundColor.setHex(0x1a1420); } }
   if(R3.inXR) vrPre(t); R.render(R3.scene,R3.camera); if(R3.inXR) return;
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.textAlign='center'; ctx.textBaseline='bottom';
@@ -4460,7 +4734,7 @@ function extrasBuild3D(sc){ R3.gx.wat=[]; R3.gx.notes=[];
     const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:texOf(glowCanvas(glow)),fog:false,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); gl.scale.set(.6,.6,1); g.add(gl); return g; };
   for(const a of (ST.wat||WAT_SPOTS)){ const g=spr('🎉','#ff8a3d'); const p=tc(a[0]+a[2]*OFFT,a[1]); g.position.set(lxOf(p.x)/T,a[2]*FH+.3,p.y/T); sc.add(g); R3.gxObjs.push(g); R3.gx.wat.push(g); }
   for(const a of (ST.notes||NOTE_SPOTS[ST.school?'school':'hotel'])){ const g=spr('📜','#cdb8ff'); const p=tc(a[0]+a[2]*OFFT,a[1]); g.position.set(lxOf(p.x)/T,a[2]*FH+.25,p.y/T); g.scale.setScalar(.8); sc.add(g); R3.gxObjs.push(g); R3.gx.notes.push(g); }
-  R3.gx.boom=[]; v15Build3D(sc); }
+  R3.gx.boom=[]; v15Build3D(sc); v16Build3D(sc); }
 function extrasRender3D(t){ const G=S.G; if(!G.watPick||!R3.gx.wat) return;
   G.watPick.forEach((w,i)=>{ const g=R3.gx.wat[i]; if(g){ g.visible=!w.got; g.position.y=Math.floor(w.x/T/OFFT)*FH+.3+Math.sin(t*3+i)*.04; } });
   G.notes.forEach((n,i)=>{ const g=R3.gx.notes[i]; if(g){ g.visible=!n.got; g.position.y=(n.x>=OFFT*T?FH:0)+.22+Math.sin(t*2+i)*.03; } });
@@ -4533,7 +4807,7 @@ let KEYSPOTS=[]; let gensPick=-1;
 const isSchool=()=>!!(S&&S.G&&S.G.school);
 const capF=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const VX=()=>{ const v=VX0(); if(S&&S.mon){ v.mon=S.mon.name; v.monL=S.mon.name; } return v; };
-const VX0=()=>isSchool()?{Item:'Key',Items:'Keys',icon:'🔑',mon:'Ma’am Terror',monL:'the teacher',banner:'🏫 St. Gabriel',goal:'your locker'}:{Item:'Generator',Items:'Generators',icon:'⚡',mon:'the skeleton',monL:'the skeleton',banner:'⚡ Hotel Esperanza',goal:'the lobby EXIT'};
+const VX0=()=>(ST&&ST.stare)?{Item:'Puzzle',Items:'Puzzles',icon:'🧩',mon:'the statue',monL:'the statue',banner:'🗿 Museo ng Gabi',goal:'the EXIT'}:isSchool()?{Item:'Key',Items:'Keys',icon:'🔑',mon:'Ma’am Terror',monL:'the teacher',banner:'🏫 St. Gabriel',goal:'your locker'}:{Item:'Generator',Items:'Generators',icon:'⚡',mon:'the skeleton',monL:'the skeleton',banner:'⚡ Hotel Esperanza',goal:'the lobby EXIT'};
 function gensExitPt(){ if(ST.school){ const o=OBJS.find(o=>o.n==='Your Locker'); if(o) return frontOf(o).t; } return START; }
 const KIDCOL={bully:{shirt:0xf4f4f4,pants:0x1f2a44,hair:0x111111},gossip:{shirt:0xf4f4f4,pants:0x6a1b3a,hair:0x3b2314},copier:{shirt:0xf4f4f4,pants:0x1f2a44,hair:0x2a1a10},ball:{shirt:0xffc857,pants:0x1f2a44,hair:0x2a1a10}};
 Object.values(KIDCOL).forEach(k=>{ k.style='polo'; k.noTorch=true; });
@@ -5491,7 +5765,7 @@ function drawHideOverlay(o,Wd,Hd,t){ const c=ctx; c.save();
   c.restore(); }
 
 let hudT=0;
-function updateHUD(dt){ hudT-=dt; if(hudT>0) return; hudT=.08; v15Hud(); const p=S.player; if(S.mode==='giant') return giantHUD(); if(S.mode==='hunt') return huntHUD(); if(S.mode==='gens') return gensHUD();
+function updateHUD(dt){ hudT-=dt; if(hudT>0) return; hudT=.08; v15Hud(); const p=S.player; if(S.mode==='giant') return giantHUD(); if(S.mode==='hunt') return huntHUD(); if(S.mode==='gens'){ gensHUD(); if(ST&&ST.stare) mzHud(); return; }
   $('hearts').textContent=S.role==='taya'?'💀':S.out?'👻':'❤️'.repeat(Math.max(0,S.hearts))+'🖤'.repeat(Math.max(0,(S.mode==='taya'?2:3)-S.hearts));
   let obj;
   if(S.mode==='taya'){ const hs=S.isAuth?hiders():null; let alive=0,total=0;
@@ -6043,7 +6317,7 @@ function toastMenu(msg){ toast(msg); }
 
 
 /* ================= APP VERSION ================= */
-const APP_VERSION='15.0';
+const APP_VERSION='16.0';
 function appVersion(){ try{ if(window.Android&&typeof Android.getVersion==='function'){ const v=Android.getVersion(); if(v&&v!=='?') return {v,src:'Android app'}; } }catch(e){}
   return {v:APP_VERSION,src:VR.supported?'Web • Quest ready':'Web'}; }
 function showVersion(){ const a=appVersion(); $('verLine').textContent=`Version ${a.v} • ${a.src}`; }
